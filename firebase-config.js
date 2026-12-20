@@ -9,7 +9,7 @@ export const firebaseConfig = {
 };
 
 // UID автора (администратора). Узнаем на одном из следующих шагов настройки.
-export const adminUid = "ВСТАВЬ_UID_ПОЗЖЕ";
+export const adminUid = "65AHRknkQJRJgdhI0KnFv93rAm83";
 
 // Имя, которое подписывается под стихами, опубликованными со страницы автора.
 export const authorName = "Aşyr Hanow";
