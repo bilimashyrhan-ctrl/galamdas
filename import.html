@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Загрузка стихов — GALAMDAŞ</title>
+<style>
+  body { font: 1rem/1.6 system-ui, sans-serif; max-width: 34rem; margin: 2rem auto; padding: 0 1.25rem; color: #242424; }
+  button { font: inherit; padding: .6rem 1.2rem; border-radius: 99px; border: 0; background: #1a8917; color: #fff; cursor: pointer; margin: .5rem .5rem .5rem 0; }
+  button[disabled] { opacity: .5; cursor: default; }
+  code { background: #f0f0f0; padding: .1rem .35rem; border-radius: 4px; word-break: break-all; }
+  #log { white-space: pre-wrap; font-size: .9rem; color: #555; margin-top: 1rem; }
+</style>
+</head>
+<body>
+<h1>Загрузка стихов из книг</h1>
+<p>Страница нужна один раз: она переносит стихи из файла <code>poems.json</code> в базу. Войдите тем аккаунтом Google, который будет автором.</p>
+<button id="in">Войти через Google</button>
+<p id="who"></p>
+<button id="go" disabled>Загрузить стихи</button>
+<div id="log"></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { firebaseConfig } from "./firebase-config.js";
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app), db = getFirestore(app);
+  const $ = (id) => document.getElementById(id);
+  const AUTHOR = "Aşyr Hanow";
+  let me = null;
+
+  $("in").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch((e) => ($("log").textContent = e.message));
+  onAuthStateChanged(auth, (u) => {
+    me = u;
+    $("go").disabled = !u;
+    $("who").replaceChildren();
+    if (u) {
+      $("who").append("Вы вошли как " + (u.displayName || u.email) + ". Ваш UID: ");
+      const c = document.createElement("code"); c.textContent = u.uid; $("who").append(c);
+    }
+  });
+
+  $("go").onclick = async () => {
+    $("go").disabled = true;
+    const log = (t) => ($("log").textContent = t);
+    let poems;
+    try { poems = await (await fetch("poems.json")).json(); }
+    catch (e) { return log("Не найден poems.json рядом с этой страницей."); }
+
+    let ok = 0, skipped = 0, failed = 0;
+    for (const p of poems) {
+      try {
+        await setDoc(doc(db, "poems", p.id), {
+          title: p.title, text: p.text,
+          authorId: me.uid, authorName: AUTHOR, authorPhoto: me.photoURL || "",
+          likesCount: 0, book: p.book, n: p.n,
+          createdAt: serverTimestamp()
+        });
+        ok++;
+      } catch (e) {
+        // уже существует (повторный запуск) или правила не разрешили
+        if (String(e.code).includes("permission")) { skipped++; } else { failed++; console.error(p.id, e); }
+      }
+      log(`Загружено: ${ok}, пропущено: ${skipped}, ошибок: ${failed} из ${poems.length}`);
+    }
+    log(`Готово. Загружено: ${ok}, пропущено: ${skipped}, ошибок: ${failed} из ${poems.length}.` +
+        (skipped ? "\nПропущенные: стихи уже были в базе или правила их не разрешили." : ""));
+    $("go").disabled = false;
+  };
+</script>
+</body>
+</html>

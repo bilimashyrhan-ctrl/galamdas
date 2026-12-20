@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GALAMDAŞ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1a8917">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>try{var s=JSON.parse(localStorage.getItem("galamdas-reader")||"{}");if(s.theme)document.documentElement.dataset.theme=s.theme;else if(matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.dataset.theme="dark";if(s.size)document.documentElement.style.fontSize=s.size+"%"}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff;
+    --ink: #242424;
+    --muted: #6b6b6b;
+    --rule: #e6e6e6;
+    --accent: #1a8917;
+    --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  :root { --on-accent: #ffffff; }
+  :root[data-theme="sepia"] { --bg: #f4ecd8; --ink: #3b3226; --muted: #7a6c58; --rule: #dccfb2; --accent: #7a5c1e; }
+  :root[data-theme="dark"] { --bg: #121212; --ink: #e8e8e8; --muted: #9a9a9a; --rule: #2e2e2e; --accent: #4cc247; --on-accent: #121212; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--serif); font-size: 1.1rem; line-height: 1.7; -webkit-text-size-adjust: 100%; }
+  a { color: inherit; text-decoration: none; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  /* top bar */
+  .bar { border-bottom: 1px solid var(--rule); }
+  .bar-in { max-width: 44rem; margin: 0 auto; padding: .8rem 1.25rem; display: flex; align-items: center; gap: 1rem; font-family: var(--sans); }
+  .logo { font-family: var(--serif); font-weight: 700; font-size: 1.6rem; letter-spacing: -.01em; margin-right: auto; }
+  .btn { font: 500 .9rem var(--sans); border-radius: 99px; padding: .45rem 1rem; border: 1px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .btn.link { border: 0; padding: .45rem .25rem; color: var(--muted); }
+  .btn.link:hover { color: var(--ink); }
+  .btn[disabled] { opacity: .55; cursor: default; }
+  .nav-link { font-size: .9rem; color: var(--muted); }
+  .nav-link:hover { color: var(--ink); }
+
+  main { max-width: 44rem; margin: 0 auto; padding: 2.5rem 1.25rem 5rem; }
+  .col { max-width: 40rem; margin: 0 auto; }
+
+  .avatar { width: 1.5rem; height: 1.5rem; border-radius: 50%; object-fit: cover; flex: none; background: var(--rule); color: var(--muted); display: inline-flex; align-items: center; justify-content: center; font: 600 .75rem var(--sans); }
+  .avatar.big { width: 5rem; height: 5rem; font-size: 1.8rem; }
+  .by { display: flex; align-items: center; gap: .5rem; font: .88rem var(--sans); color: var(--muted); }
+  .by a:hover { color: var(--ink); text-decoration: underline; }
+  .by .name { color: var(--ink); font-weight: 500; }
+
+  /* feed */
+  .feed-title { font: 600 .95rem var(--sans); color: var(--muted); margin: 0 0 1rem; }
+  .item { padding: 1.5rem 0; border-bottom: 1px solid var(--rule); }
+  .item h2 { font-weight: 700; font-size: 1.6rem; line-height: 1.25; margin: .6rem 0 .3rem; letter-spacing: -.01em; }
+  .item .excerpt { color: var(--muted); margin: 0 0 .6rem; overflow-wrap: anywhere; }
+  .item h2 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .stats { font: .85rem var(--sans); color: var(--muted); display: flex; gap: 1rem; }
+
+  /* poem */
+  .poem-title { font-weight: 700; font-size: 2.6rem; line-height: 1.15; letter-spacing: -.02em; margin: 0 0 1.4rem; }
+  .poem-body { white-space: pre-wrap; font-size: 1.3rem; line-height: 1.9; margin: 2rem 0; overflow-wrap: anywhere; }
+  .actions { display: flex; gap: .75rem; align-items: center; padding: .9rem 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); font-family: var(--sans); }
+  .like { display: inline-flex; align-items: center; gap: .4rem; background: none; border: 0; color: var(--muted); font: 500 .95rem var(--sans); cursor: pointer; padding: .3rem .5rem; border-radius: 99px; }
+  .like:hover { color: var(--ink); }
+  .like.on { color: var(--accent); }
+  .spacer { margin-left: auto; }
+
+  /* comments */
+  h3.section { font: 600 1.2rem var(--sans); margin: 2.5rem 0 1rem; }
+  .comment { padding: 1rem 0; border-top: 1px solid var(--rule); }
+  .comment p { margin: .4rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1.05rem; }
+  .comment .del { font: .8rem var(--sans); color: var(--muted); background: none; border: 0; cursor: pointer; margin-left: auto; }
+  .comment .del:hover { color: var(--ink); }
+  .empty { color: var(--muted); font-family: var(--sans); font-size: .95rem; }
+
+  /* forms */
+  label { display: block; font: 500 .85rem var(--sans); color: var(--muted); margin: 0 0 .3rem; }
+  input, textarea { width: 100%; font: inherit; font-size: 1.05rem; color: var(--ink); background: transparent; border: 1px solid var(--rule); border-radius: 4px; padding: .65rem .75rem; margin-bottom: 1rem; }
+  input:focus, textarea:focus { outline: none; border-color: var(--ink); }
+  textarea { min-height: 7rem; resize: vertical; }
+  textarea.big { min-height: 18rem; line-height: 1.8; }
+  input.title-in { font-weight: 700; font-size: 1.6rem; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; padding-left: 0; }
+  .note { font: .9rem var(--sans); color: var(--muted); min-height: 1.4em; margin: .5rem 0 0; }
+  .error { color: #b3261e; }
+  :root[data-theme="dark"] .error { color: #f2867e; }
+
+  .profile-head { display: flex; gap: 1.25rem; align-items: center; margin-bottom: 2rem; }
+  .profile-head h1 { font-size: 2rem; margin: 0; letter-spacing: -.01em; }
+  .tabs { display: flex; gap: 1.5rem; border-bottom: 1px solid var(--rule); font: 500 .95rem var(--sans); }
+  .tabs button { background: none; border: 0; padding: .7rem 0; color: var(--muted); cursor: pointer; font: inherit; border-bottom: 1px solid transparent; margin-bottom: -1px; }
+  .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+  .back { font: .9rem var(--sans); color: var(--muted); display: inline-block; margin-bottom: 1.5rem; }
+  .back:hover { color: var(--ink); }
+  .bar-in { flex-wrap: wrap; gap: .5rem .9rem; }
+  .logo { letter-spacing: .06em; font-size: 1.4rem; }
+  .settings { position: relative; }
+  .panel { position: absolute; left: 0; top: 2.6rem; z-index: 10; width: 15rem; background: var(--bg); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1rem .25rem; box-shadow: 0 6px 24px rgba(0,0,0,.18); font-family: var(--sans); }
+  .panel h4 { margin: 0 0 .5rem; font: 600 .8rem var(--sans); color: var(--muted); }
+  .row { display: flex; gap: .5rem; margin-bottom: 1rem; }
+  .row .btn { flex: 1; padding: .4rem .2rem; }
+  .row .btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+  .booktag { font: .88rem var(--sans); color: var(--muted); margin-top: .4rem; }
+  .booktag a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .pn { display: flex; justify-content: space-between; gap: 1rem; font: .9rem var(--sans); color: var(--muted); margin-top: 1rem; }
+  .pn a:hover { color: var(--ink); }
+  .book h2 { margin-top: 0; }
+  .author { display: flex; flex-direction: column; align-items: center; text-align: center; margin: 0 0 2.5rem; }
+  .author img { width: 9.5rem; height: 9.5rem; object-fit: contain; }
+  .author h1 { font: 700 1.5rem var(--serif); letter-spacing: .08em; margin: 1rem 0 .1rem; }
+  .author p { margin: 0; font: .9rem var(--sans); letter-spacing: .12em; color: var(--muted); }
+  .author .rand { margin-top: 1.1rem; }
+  .ft { font: 600 .95rem var(--sans); color: var(--muted); margin: 0 0 1rem; }
+  .em { color: var(--muted); font-family: var(--sans); font-size: .95rem; }
+  .pt { font-weight: 700; font-size: 2.4rem; line-height: 1.15; letter-spacing: -.02em; margin: 0 0 1.2rem; }
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-in" id="nav"></div></header>
+<main id="app" aria-live="polite"></main>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import {
+    getFirestore, collection, collectionGroup, query, where, orderBy, limit,
+    getDocs, getDoc, doc, setDoc, addDoc, updateDoc, deleteDoc, writeBatch, onSnapshot,
+    serverTimestamp, increment
+  } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  import { firebaseConfig, adminUid, authorName as AUTHOR_NAME } from "./firebase-config.js";
+
+  const fb = initializeApp(firebaseConfig);
+  const auth = getAuth(fb);
+  const db = getFirestore(fb);
+  const app = document.getElementById("app");
+  const nav = document.getElementById("nav");
+
+  let me = null;          // текущий пользователь
+  const unsubs = [];      // подписки текущего экрана
+  const cleanup = () => unsubs.splice(0).forEach((f) => f());
+
+  // ---------- helpers ----------
+  const el = (tag, props = {}, ...children) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (k === "class") n.className = v;
+      else if (k === "text") n.textContent = v;
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v);
+    }
+    for (const c of children) if (c != null && c !== false) n.append(c);
+    return n;
+  };
+
+  const fmtDate = (ts) =>
+    ts && ts.toDate
+      ? ts.toDate().toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" })
+      : "";
+
+  function avatar(url, name, big) {
+    const cls = "avatar" + (big ? " big" : "");
+    if (typeof url === "string" && url.startsWith("https://")) {
+      return el("img", { class: cls, src: url, alt: "", referrerpolicy: "no-referrer" });
+    }
+    return el("span", { class: cls, text: (name || "?").trim().charAt(0).toUpperCase() });
+  }
+
+  const byline = (uid, name, photo, date) =>
+    el("div", { class: "by" },
+      avatar(photo, name),
+      el("a", { class: "name", href: "#/u/" + uid, text: name || "Автор" }),
+      date ? el("span", { text: date }) : null
+    );
+
+  const signIn = async () => {
+    try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+    catch (e) { console.error(e); }
+  };
+
+  // ---------- reader settings ----------
+  const SKEY = "galamdas-reader";
+  const settings = (() => { try { return JSON.parse(localStorage.getItem(SKEY) || "{}"); } catch (e) { return {}; } })();
+  const root = document.documentElement;
+  function applySettings() {
+    root.style.fontSize = (settings.size || 100) + "%";
+    if (settings.theme) root.dataset.theme = settings.theme;
+    try { localStorage.setItem(SKEY, JSON.stringify(settings)); } catch (e) {}
+  }
+  let panelOpen = false;
+
+  function settingsControl() {
+    const wrap = el("div", { class: "settings" });
+    const toggle = el("button", { class: "btn link", type: "button", "aria-expanded": String(panelOpen), "aria-label": "Настройки чтения", text: "Aa" });
+    toggle.onclick = () => { panelOpen = !panelOpen; renderNav(); };
+    wrap.append(toggle);
+    if (panelOpen) {
+      const step = (d) => { settings.size = Math.min(160, Math.max(85, (settings.size || 100) + d)); applySettings(); };
+      const setTheme = (t) => { settings.theme = t; applySettings(); renderNav(); };
+      const cur = root.dataset.theme || "light";
+      wrap.append(el("div", { class: "panel" },
+        el("h4", { text: "Размер шрифта" }),
+        el("div", { class: "row" },
+          el("button", { class: "btn", type: "button", text: "A−", "aria-label": "Меньше", onclick: () => step(-10) }),
+          el("button", { class: "btn", type: "button", text: "A+", "aria-label": "Больше", onclick: () => step(10) })),
+        el("h4", { text: "Фон" }),
+        el("div", { class: "row" }, ...[["light", "Светлый"], ["sepia", "Сепия"], ["dark", "Тёмный"]].map(([k, l]) =>
+          el("button", { class: "btn", type: "button", "aria-pressed": String(cur === k), text: l, onclick: () => setTheme(k) })))
+      ));
+    }
+    return wrap;
+  }
+
+  document.addEventListener("click", (e) => {
+    if (panelOpen && !e.target.closest(".settings")) { panelOpen = false; renderNav(); }
+  });
+
+  // ---------- nav ----------
+  function renderNav() {
+    nav.replaceChildren(
+      el("a", { class: "logo", href: "#", text: "GALAMDAŞ" }),
+      settingsControl(),
+      ...(me
+        ? [
+            el("a", { class: "nav-link", href: "#/saved", text: "Сохранённые" }),
+            el("a", { class: "nav-link", href: "#/new", text: "Написать" }),
+            ...(me.uid === adminUid ? [el("a", { class: "nav-link", href: "#/admin", text: "Админ" })] : []),
+            el("a", { href: "#/u/" + me.uid, "aria-label": "Мой профиль" }, avatar(me.photoURL, me.displayName)),
+            el("button", { class: "btn link", onclick: () => signOut(auth), text: "Выйти" })
+          ]
+        : [el("button", { class: "btn primary", onclick: signIn, text: "Войти" })])
+    );
+  }
+
+  async function saveUser(u) {
+    try {
+      await setDoc(doc(db, "users", u.uid),
+        { name: u.displayName || "Без имени", photoURL: u.photoURL || "" },
+        { merge: true });
+    } catch (e) { console.error(e); }
+  }
+
+  // ---------- feed ----------
+  function poemItem(id, p) {
+    const text = (p.text || "").replace(/\s+/g, " ").trim();
+    return el("article", { class: "item" },
+      byline(p.authorId, p.authorName, p.authorPhoto, fmtDate(p.createdAt)),
+      el("h2", {}, el("a", { href: "#/p/" + id, text: p.title || "Без названия" })),
+      el("p", { class: "excerpt", text: text.slice(0, 140) + (text.length > 140 ? "…" : "") }),
+      el("div", { class: "stats" }, el("span", { text: "♡ " + (p.likesCount || 0) }))
+    );
+  }
+
+const BOOKS = [{"code": "pd", "name": "Peder dady", "sub": "Dördünji neşir, 2021", "count": 25}, {"code": "tm", "name": "Tap meni...", "sub": "Kalba sygmadyklar…", "count": 24}, {"code": "yd", "name": "Ýör, deňze gideli...", "sub": "Goşgular ýygyndysy, Aşgabat, 2017", "count": 33}, {"code": "sb", "name": "Sen bir söz diý...", "sub": "Goşgular", "count": 50}];
+  const bookByName = (n) => BOOKS.find((b) => b.name === n);
+  function randomPoem() {
+    const total = BOOKS.reduce((a, b) => a + b.count, 0);
+    let r = Math.floor(Math.random() * total);
+    for (const b of BOOKS) {
+      if (r < b.count) { location.hash = "#/p/" + b.code + "-" + String(r + 1).padStart(2, "0"); return; }
+      r -= b.count;
+    }
+  }
+
+  async function showFeed() {
+    document.title = "GALAMDAŞ";
+    const col = el("div", { class: "col" },
+      el("div", { class: "author" },
+        el("img", { src: "author.webp", alt: "Aşyr Hanow" }),
+        el("h1", { text: "AŞYR HANOW" }),
+        el("p", { text: "KÖNEÜRGENÇ" }),
+        el("button", { class: "btn rand", type: "button", text: "Случайный стих", onclick: randomPoem })),
+      el("p", { class: "ft", text: "Книги" }),
+      ...BOOKS.map((b) =>
+        el("article", { class: "item book" },
+          el("h2", {}, el("a", { href: "#/b/" + b.code, text: b.name })),
+          el("div", { class: "st", text: b.sub + " · стихов: " + b.count }))),
+      el("p", { class: "ft", style: "margin-top:2.5rem", text: "Новые стихи читателей" }),
+      el("p", { class: "em", text: "Загружаем…" }));
+    app.replaceChildren(col);
+    try {
+      const snap = await getDocs(query(collection(db, "poems"), where("book", "==", ""), orderBy("createdAt", "desc"), limit(30)));
+      col.lastChild.remove();
+      if (snap.empty) col.append(el("p", { class: "em", text: "Пока нет. Войдите и опубликуйте свой стих." }));
+      snap.forEach((d) => col.append(poemItem(d.id, d.data())));
+    } catch (e) {
+      console.error(e);
+      col.lastChild.replaceWith(el("p", { class: "em", text: "Стихи читателей пока не загрузились (возможно, нужен индекс, см. консоль)." }));
+    }
+  }
+
+  async function showBook(code) {
+    const bk = BOOKS.find((b) => b.code === code);
+    if (!bk) return showFeed();
+    document.title = bk.name + " — GALAMDAŞ";
+    const col = el("div", { class: "col" },
+      el("a", { class: "back", href: "#", text: "← Все книги" }),
+      el("h1", { class: "pt", text: bk.name }),
+      el("p", { class: "em", text: bk.sub }),
+      el("p", { class: "em", text: "Загружаем…" }));
+    app.replaceChildren(col);
+    try {
+      const snap = await getDocs(query(collection(db, "poems"), where("book", "==", bk.name)));
+      const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((x, y) => (x.n || 0) - (y.n || 0));
+      col.lastChild.remove();
+      rows.forEach((r) => col.append(poemItem(r.id, r)));
+    } catch (e) {
+      console.error(e);
+      col.lastChild.replaceWith(el("p", { class: "error", text: "Не удалось загрузить книгу." }));
+    }
+  }
+
+  // ---------- new poem ----------
+  function showNew() {
+    document.title = "Новый стих — Стихи";
+    if (!me) {
+      app.replaceChildren(el("div", { class: "col" },
+        el("p", { text: "Чтобы опубликовать стих, войдите в аккаунт." }),
+        el("button", { class: "btn primary", onclick: signIn, text: "Войти через Google" })));
+      return;
+    }
+    const title = el("input", { class: "title-in", placeholder: "Название", maxlength: "100", "aria-label": "Название", required: "" });
+    const text = el("textarea", { class: "big", placeholder: "Текст стиха", maxlength: "5000", "aria-label": "Текст стиха", required: "" });
+    const btn = el("button", { class: "btn primary", type: "submit", text: "Опубликовать" });
+    const note = el("p", { class: "note" });
+    const form = el("form", { class: "col" }, title, text, btn, note);
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const t = title.value.trim(), body = text.value.replace(/\s+$/, "");
+      if (!t || !body.trim()) return;
+      btn.disabled = true; note.className = "note"; note.textContent = "Публикуем…";
+      try {
+        const ref = await addDoc(collection(db, "poems"), {
+          title: t, text: body,
+          authorId: me.uid,
+          authorName: me.displayName || "Без имени",
+          authorPhoto: me.photoURL || "",
+          likesCount: 0,
+          book: "", n: 0,
+          createdAt: serverTimestamp()
+        });
+        location.hash = "#/p/" + ref.id;
+      } catch (err) {
+        console.error(err);
+        note.className = "note error";
+        note.textContent = "Не удалось опубликовать. Проверьте длину названия и текста.";
+        btn.disabled = false;
+      }
+    });
+    app.replaceChildren(form);
+    title.focus();
+  }
+
+  // ---------- poem ----------
+  function showPoem(id) {
+    app.replaceChildren(el("div", { class: "col" }, el("p", { class: "empty", text: "Загружаем…" })));
+    const poemRef = doc(db, "poems", id);
+
+    const likeBtn = el("button", { class: "like", type: "button" });
+    const delBtn = el("button", { class: "btn link", type: "button", text: "Удалить стих" });
+    const head = el("div");
+    const commentsBox = el("div");
+    const countTitle = el("h3", { class: "section", text: "Комментарии" });
+    let liked = false, likes = 0, built = false;
+
+    const saveBtn = el("button", { class: "like", type: "button" });
+    let saved = false, pTitle = "", pAuthor = "";
+    const paintSave = () => {
+      saveBtn.className = "like" + (saved ? " on" : "");
+      saveBtn.textContent = saved ? "Сохранено" : "Сохранить";
+      saveBtn.setAttribute("aria-pressed", String(saved));
+    };
+    paintSave();
+    saveBtn.addEventListener("click", async () => {
+      if (!me) return signIn();
+      const ref = doc(db, "users", me.uid, "saved", id);
+      saveBtn.disabled = true;
+      try {
+        if (saved) await deleteDoc(ref);
+        else await setDoc(ref, { title: pTitle.slice(0, 100), authorName: pAuthor.slice(0, 100), createdAt: serverTimestamp() });
+      } catch (e) { console.error(e); }
+      saveBtn.disabled = false;
+    });
+
+    const paintLike = () => {
+      likeBtn.className = "like" + (liked ? " on" : "");
+      likeBtn.textContent = (liked ? "♥ " : "♡ ") + likes;
+      likeBtn.setAttribute("aria-pressed", String(liked));
+    };
+
+    likeBtn.addEventListener("click", async () => {
+      if (!me) return signIn();
+      likeBtn.disabled = true;
+      const likeRef = doc(db, "poems", id, "likes", me.uid);
+      try {
+        const b = writeBatch(db);
+        if (liked) { b.delete(likeRef); b.update(poemRef, { likesCount: increment(-1) }); }
+        else { b.set(likeRef, { createdAt: serverTimestamp() }); b.update(poemRef, { likesCount: increment(1) }); }
+        await b.commit();
+      } catch (e) { console.error(e); }
+      likeBtn.disabled = false;
+    });
+
+    unsubs.push(onSnapshot(poemRef, (snap) => {
+      if (!snap.exists()) {
+        app.replaceChildren(el("div", { class: "col" },
+          el("a", { class: "back", href: "#", text: "← Все стихи" }),
+          el("p", { class: "error", text: "Стих не найден." })));
+        built = false;
+        return;
+      }
+      const p = snap.data();
+      pTitle = p.title || ""; pAuthor = p.authorName || "";
+      likes = p.likesCount || 0;
+      paintLike();
+      if (built) return;
+      built = true;
+      document.title = (p.title || "Стих") + " — GALAMDAŞ";
+
+      head.replaceChildren(
+        el("h1", { class: "poem-title", text: p.title || "Без названия" }),
+        byline(p.authorId, p.authorName, p.authorPhoto, fmtDate(p.createdAt)),
+        bookTag(p),
+        el("div", { class: "poem-body", text: p.text || "" })
+      );
+
+      const isOwner = me && me.uid === p.authorId;
+      delBtn.onclick = async () => {
+        if (!confirm("Удалить этот стих?")) return;
+        try { await deleteDoc(poemRef); location.hash = "#"; } catch (e) { console.error(e); }
+      };
+
+      app.replaceChildren(el("div", { class: "col" },
+        el("a", { class: "back", href: "#", text: "← Все стихи" }),
+        head,
+        el("div", { class: "actions" }, likeBtn, saveBtn, isOwner ? el("span", { class: "spacer" }, delBtn) : null),
+        bookNav(p),
+        countTitle,
+        commentsBox,
+        commentForm(id, p.title || "")
+      ));
+    }, (e) => console.error(e)));
+
+    if (me) {
+      unsubs.push(onSnapshot(doc(db, "poems", id, "likes", me.uid), (s) => { liked = s.exists(); paintLike(); }));
+      unsubs.push(onSnapshot(doc(db, "users", me.uid, "saved", id), (s) => { saved = s.exists(); paintSave(); }));
+    }
+
+    unsubs.push(onSnapshot(
+      query(collection(db, "poems", id, "comments"), orderBy("createdAt", "asc")),
+      (snap) => {
+        commentsBox.replaceChildren();
+        countTitle.textContent = snap.size ? `Комментарии (${snap.size})` : "Комментарии";
+        if (snap.empty) {
+          commentsBox.append(el("p", { class: "empty", text: "Пока нет комментариев." }));
+          return;
+        }
+        snap.forEach((d) => {
+          const c = d.data();
+          const mine = me && me.uid === c.authorId;
+          commentsBox.append(el("div", { class: "comment" },
+            el("div", { class: "by" },
+              avatar(c.authorPhoto, c.authorName),
+              el("a", { class: "name", href: "#/u/" + c.authorId, text: c.authorName || "Читатель" }),
+              el("span", { text: fmtDate(c.createdAt) }),
+              mine ? el("button", { class: "del", type: "button", text: "Удалить",
+                onclick: async () => { try { await deleteDoc(d.ref); } catch (e) { console.error(e); } } }) : null
+            ),
+            el("p", { text: c.text })
+          ));
+        });
+      },
+      (e) => console.error(e)
+    ));
+  }
+
+  function bookTag(p) {
+    const bk = p.book && bookByName(p.book);
+    return bk ? el("p", { class: "booktag" }, "Книга: ", el("a", { href: "#/b/" + bk.code, text: bk.name })) : null;
+  }
+
+  function bookNav(p) {
+    const bk = p.book && bookByName(p.book);
+    if (!bk || !p.n) return null;
+    const id = (n) => bk.code + "-" + String(n).padStart(2, "0");
+    return el("div", { class: "pn" },
+      p.n > 1 ? el("a", { href: "#/p/" + id(p.n - 1), text: "← Предыдущее" }) : el("span"),
+      el("a", { href: "#", text: "Случайный", onclick: (e) => { e.preventDefault(); randomPoem(); } }),
+      p.n < bk.count ? el("a", { href: "#/p/" + id(p.n + 1), text: "Следующее →" }) : el("span"));
+  }
+
+  function commentForm(poemId, poemTitle) {
+    if (!me) {
+      return el("div", { class: "comment" },
+        el("p", { class: "empty", text: "Войдите, чтобы оставить комментарий." }),
+        el("button", { class: "btn primary", onclick: signIn, text: "Войти через Google" }));
+    }
+    const ta = el("textarea", { maxlength: "1000", required: "", "aria-label": "Комментарий", placeholder: "Ваш комментарий" });
+    const btn = el("button", { class: "btn primary", type: "submit", text: "Отправить" });
+    const note = el("p", { class: "note" });
+    const form = el("form", {}, ta, btn, note);
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = ta.value.trim();
+      if (!text) return;
+      btn.disabled = true; note.className = "note"; note.textContent = "";
+      try {
+        await addDoc(collection(db, "poems", poemId, "comments"), {
+          text,
+          authorId: me.uid,
+          authorName: me.displayName || "Без имени",
+          authorPhoto: me.photoURL || "",
+          poemTitle: poemTitle.slice(0, 100),
+          createdAt: serverTimestamp()
+        });
+        ta.value = "";
+      } catch (err) {
+        console.error(err);
+        note.className = "note error";
+        note.textContent = "Не удалось отправить комментарий.";
+      }
+      btn.disabled = false;
+    });
+    return form;
+  }
+
+  // ---------- profile ----------
+  async function showProfile(uid) {
+    app.replaceChildren(el("div", { class: "col" }, el("p", { class: "empty", text: "Загружаем…" })));
+    let u = {};
+    try {
+      const s = await getDoc(doc(db, "users", uid));
+      if (s.exists()) u = s.data();
+    } catch (e) { console.error(e); }
+    document.title = (u.name || "Профиль") + " — GALAMDAŞ";
+
+    const list = el("div");
+    const tabPoems = el("button", { role: "tab", "aria-selected": "true", text: "Стихи" });
+    const tabComments = el("button", { role: "tab", "aria-selected": "false", text: "Комментарии" });
+
+    async function loadPoems() {
+      tabPoems.setAttribute("aria-selected", "true"); tabComments.setAttribute("aria-selected", "false");
+      list.replaceChildren(el("p", { class: "empty", text: "Загружаем…" }));
+      try {
+        const snap = await getDocs(query(collection(db, "poems"), where("authorId", "==", uid), orderBy("createdAt", "desc")));
+        list.replaceChildren();
+        if (snap.empty) list.append(el("p", { class: "empty", text: "Пока нет опубликованных стихов." }));
+        snap.forEach((d) => list.append(poemItem(d.id, d.data())));
+      } catch (e) {
+        console.error(e);
+        list.replaceChildren(el("p", { class: "error", text: "Не удалось загрузить. Возможно, нужно создать индекс (см. консоль браузера)." }));
+      }
+    }
+
+    async function loadComments() {
+      tabComments.setAttribute("aria-selected", "true"); tabPoems.setAttribute("aria-selected", "false");
+      list.replaceChildren(el("p", { class: "empty", text: "Загружаем…" }));
+      try {
+        const snap = await getDocs(query(collectionGroup(db, "comments"), where("authorId", "==", uid), orderBy("createdAt", "desc"), limit(50)));
+        list.replaceChildren();
+        if (snap.empty) list.append(el("p", { class: "empty", text: "Пока нет комментариев." }));
+        snap.forEach((d) => {
+          const c = d.data();
+          const poemId = d.ref.parent.parent.id;
+          list.append(el("div", { class: "comment" },
+            el("div", { class: "by" },
+              el("span", { text: "К стиху" }),
+              el("a", { class: "name", href: "#/p/" + poemId, text: c.poemTitle || "Без названия" }),
+              el("span", { text: fmtDate(c.createdAt) })),
+            el("p", { text: c.text })));
+        });
+      } catch (e) {
+        console.error(e);
+        list.replaceChildren(el("p", { class: "error", text: "Не удалось загрузить. Возможно, нужно создать индекс (см. консоль браузера)." }));
+      }
+    }
+
+    tabPoems.onclick = loadPoems;
+    tabComments.onclick = loadComments;
+
+    app.replaceChildren(el("div", { class: "col" },
+      el("div", { class: "profile-head" },
+        avatar(u.photoURL, u.name, true),
+        el("h1", { text: u.name || "Автор" })),
+      el("div", { class: "tabs", role: "tablist" }, tabPoems, tabComments),
+      list));
+    loadPoems();
+  }
+
+  // ---------- admin ----------
+  async function showAdmin() {
+    document.title = "Страница автора — GALAMDAŞ";
+    if (!me || me.uid !== adminUid) {
+      app.replaceChildren(el("div", { class: "col" },
+        el("p", { text: "Эта страница только для автора." }),
+        me ? null : el("button", { class: "btn primary", onclick: signIn, text: "Войти" })));
+      return;
+    }
+    const title = el("input", { class: "title-in", placeholder: "Название", maxlength: "100", "aria-label": "Название" });
+    const text = el("textarea", { class: "big", placeholder: "Текст стиха", maxlength: "5000", "aria-label": "Текст стиха" });
+    const btn = el("button", { class: "btn primary", type: "button", text: "Опубликовать" });
+    const note = el("p", { class: "note" });
+    const search = el("input", { placeholder: "Поиск по названию", "aria-label": "Поиск" });
+    const list = el("div");
+    let rows = [];
+
+    function rowEl(r) {
+      const box = el("div", { class: "comment" });
+      const view = () => box.replaceChildren(
+        el("div", { class: "by" },
+          el("a", { class: "name", href: "#/p/" + r.id, text: r.title || "Без названия" }),
+          el("span", { text: r.book || "новое" }),
+          el("button", { class: "del", type: "button", text: "Изменить", onclick: () => edit() }),
+          el("button", { class: "del", type: "button", style: "margin-left:.6rem", text: "Удалить", onclick: () => remove() })));
+      const edit = () => {
+        const ti = el("input", { value: r.title || "", maxlength: "100", "aria-label": "Название" });
+        const te = el("textarea", { class: "big", maxlength: "5000", "aria-label": "Текст" });
+        te.value = r.text || "";
+        const msg = el("p", { class: "note" });
+        const save = el("button", { class: "btn primary", type: "button", text: "Сохранить", onclick: async () => {
+          const t = ti.value.trim(), x = te.value.replace(/\s+$/, "");
+          if (!t || !x.trim()) return;
+          try { await updateDoc(doc(db, "poems", r.id), { title: t, text: x }); r.title = t; r.text = x; view(); }
+          catch (e) { console.error(e); msg.className = "note error"; msg.textContent = "Не удалось сохранить."; }
+        } });
+        box.replaceChildren(ti, te, save, el("button", { class: "btn link", type: "button", text: "Отмена", onclick: view }), msg);
+      };
+      const remove = async () => {
+        if (!confirm("Удалить стих «" + (r.title || "") + "»?")) return;
+        try { await deleteDoc(doc(db, "poems", r.id)); rows = rows.filter((x) => x.id !== r.id); paint(); }
+        catch (e) { console.error(e); }
+      };
+      view();
+      return box;
+    }
+
+    function paint() {
+      const q = search.value.trim().toLowerCase();
+      list.replaceChildren(...rows.filter((r) => !q || (r.title || "").toLowerCase().includes(q)).map(rowEl));
+      if (!list.childNodes.length) list.append(el("p", { class: "em", text: "Ничего не найдено." }));
+    }
+
+    async function load() {
+      list.replaceChildren(el("p", { class: "em", text: "Загружаем…" }));
+      try {
+        const snap = await getDocs(query(collection(db, "poems"), where("authorId", "==", me.uid), orderBy("createdAt", "desc")));
+        rows = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        paint();
+      } catch (e) {
+        console.error(e);
+        list.replaceChildren(el("p", { class: "error", text: "Не удалось загрузить (возможно, нужен индекс, см. консоль браузера)." }));
+      }
+    }
+
+    btn.onclick = async () => {
+      const t = title.value.trim(), body = text.value.replace(/\s+$/, "");
+      if (!t || !body.trim()) return;
+      btn.disabled = true; note.className = "note"; note.textContent = "Публикуем…";
+      try {
+        const ref = await addDoc(collection(db, "poems"), {
+          title: t, text: body, authorId: me.uid, authorName: AUTHOR_NAME,
+          authorPhoto: me.photoURL || "", likesCount: 0, book: "", n: 0, createdAt: serverTimestamp()
+        });
+        title.value = ""; text.value = "";
+        note.replaceChildren("Опубликовано. ", el("a", { href: "#/p/" + ref.id, text: "Открыть стих" }));
+        load();
+      } catch (e) {
+        console.error(e);
+        note.className = "note error"; note.textContent = "Не удалось опубликовать.";
+      }
+      btn.disabled = false;
+    };
+    search.oninput = paint;
+
+    app.replaceChildren(el("div", { class: "col" },
+      el("h1", { class: "pt", text: "Страница автора" }),
+      el("p", { class: "em", text: "Новый стих" }),
+      title, text, btn, note,
+      el("h3", { class: "section", text: "Все ваши стихи" }),
+      search, list));
+    load();
+  }
+
+  // ---------- saved ----------
+  async function showSaved() {
+    document.title = "Сохранённые — GALAMDAŞ";
+    if (!me) {
+      app.replaceChildren(el("div", { class: "col" },
+        el("p", { text: "Войдите, чтобы увидеть сохранённые стихи." }),
+        el("button", { class: "btn primary", onclick: signIn, text: "Войти" })));
+      return;
+    }
+    const col = el("div", { class: "col" }, el("p", { class: "feed-title", text: "Сохранённые стихи" }), el("p", { class: "empty", text: "Загружаем…" }));
+    app.replaceChildren(col);
+    try {
+      const snap = await getDocs(query(collection(db, "users", me.uid, "saved"), orderBy("createdAt", "desc")));
+      col.replaceChildren(el("p", { class: "feed-title", text: "Сохранённые стихи" }));
+      if (snap.empty) col.append(el("p", { class: "empty", text: "Пока ничего не сохранено. Нажмите «Сохранить» под понравившимся стихом." }));
+      snap.forEach((d) => {
+        const x = d.data();
+        col.append(el("article", { class: "item" },
+          el("h2", {}, el("a", { href: "#/p/" + d.id, text: x.title || "Без названия" })),
+          el("div", { class: "by" }, el("span", { text: x.authorName || "" }))));
+      });
+    } catch (e) {
+      console.error(e);
+      col.append(el("p", { class: "error", text: "Не удалось загрузить сохранённые стихи." }));
+    }
+  }
+
+  // ---------- routing ----------
+  function route() {
+    cleanup();
+    window.scrollTo(0, 0);
+    const parts = decodeURIComponent(location.hash.slice(1)).split("/"); // "", "p", id
+    if (parts[1] === "p" && parts[2]) showPoem(parts[2]);
+    else if (parts[1] === "u" && parts[2]) showProfile(parts[2]);
+    else if (parts[1] === "new") showNew();
+    else if (parts[1] === "saved") showSaved();
+    else if (parts[1] === "admin") showAdmin();
+    else if (parts[1] === "b" && parts[2]) showBook(parts[2]);
+    else showFeed();
+  }
+
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+  window.addEventListener("hashchange", route);
+  onAuthStateChanged(auth, (u) => {
+    me = u;
+    renderNav();
+    if (u) saveUser(u);
+    route();
+  });
+</script>
+</body>
+</html>
